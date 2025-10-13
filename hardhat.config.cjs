@@ -14,7 +14,7 @@ module.exports = {
     networks: {
         polygonAmoy: {
             url: "https://rpc-amoy.polygon.technology",
-            accounts: ["0x***REMOVED***"],
+            accounts: ["***REMOVED***"],
             chainId: 80002
         }
     }
