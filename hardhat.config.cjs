@@ -14,7 +14,7 @@ module.exports = {
     networks: {
         polygonAmoy: {
             url: "https://rpc-amoy.polygon.technology",
-            accounts: ["***REMOVED***"],
+            accounts: [process.env.DEPLOYER_PRIVATE_KEY],
             chainId: 80002
         }
     }
