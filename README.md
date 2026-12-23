@@ -2,7 +2,7 @@
 
 **A decentralized freelance and social media account marketplace with on-chain USDC escrow on Polygon.**
 
-[![CI](https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE/actions/workflows/ci.yml)
+[![CI](https://github.com/DevSurafel/defilance/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/defilance/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
@@ -116,8 +116,8 @@ flowchart LR
 ### Install and run
 
 ```bash
-git clone https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE.git
-cd DECENTRALIZED-MARKETPLACE
+git clone https://github.com/DevSurafel/defilance.git
+cd defilance
 npm install
 cp .env.example .env   # fill in the values you need
 npm run dev            # http://localhost:8080
