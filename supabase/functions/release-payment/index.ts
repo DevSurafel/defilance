@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 const PLATFORM_FEE_PERCENTAGE = 0.08; // 8% platform fee
-const PLATFORM_WALLET_ADDRESS = '0x04AB61505d33DC4738E9d963722E5FB3e059d406';
+const PLATFORM_WALLET_ADDRESS = Deno.env.get('PLATFORM_WALLET') ?? '0x04AB61505d33DC4738E9d963722E5FB3e059d406';
 
 // UUID to numeric conversion - MUST match frontend exactly
 const uuidToNumericId = (uuid: string): bigint => {
@@ -32,15 +32,43 @@ serve(async (req) => {
     console.log(`\n=== Release Payment Request ===`);
     console.log(`Job UUID: ${jobId}`);
 
+    if (!jobId) {
+      throw new Error('jobId is required');
+    }
+
+    // This function signs with the arbitrator wallet, so it must only run for
+    // the job's client (who is approving the work) or a platform admin.
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Fetch job details including freelancer wallet address
     const { data: job, error: jobError } = await supabase
       .from('jobs')
-      .select('freelancer_wallet_address, budget_usdc, freelancer_id, contract_address, status')
+      .select('freelancer_wallet_address, budget_usdc, freelancer_id, client_id, contract_address, status')
       .eq('id', jobId)
       .single();
 
     if (jobError || !job) {
       throw new Error('Job not found or error fetching job details');
+    }
+
+    if (job.client_id !== authData.user.id) {
+      const { data: isAdmin } = await supabase.rpc('has_role', {
+        _user_id: authData.user.id,
+        _role: 'admin',
+      });
+      if (!isAdmin) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Only the client or an admin can release this payment' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     console.log(`Job Status: ${job.status}`);
@@ -89,7 +117,9 @@ serve(async (req) => {
     const escrowAbi = [
       "function releaseAfterTransferToAddress(uint256 jobId, address sellerAddress) external",
       "function jobs(uint256) external view returns (address client, address freelancer, address token, uint256 amount, uint256 platformFee, uint256 freelancerStake, uint256 arbitrationDeposit, uint256 submissionDeadline, uint256 reviewDeadline, uint256 approvalDeadline, string ipfsHash, string gitCommitHash, uint256 currentRevisionNumber, uint256 allowedRevisions, bool autoReleaseEnabled, uint8 status, bool exists)",
-      "event JobFunded(uint256 indexed jobId, address indexed client, address indexed freelancer, uint256 amount)"
+      // Must match the event declared in contracts/Escrow.sol exactly, otherwise
+      // the topic hash differs and the log can never be parsed.
+      "event JobFunded(uint256 indexed jobId, address indexed token, uint256 amount, uint256 stake)"
     ];
     const escrowContract = new ethers.Contract(ESCROW_CONTRACT_ADDRESS, escrowAbi, wallet);
 
@@ -122,9 +152,9 @@ serve(async (req) => {
               console.log(`✅ FOUND JobFunded event with jobId: ${actualJobId.toString()}`);
               console.log(`Event details:`, {
                 jobId: actualJobId.toString(),
-                client: parsedLog.args.client,
-                freelancer: parsedLog.args.freelancer,
-                amount: parsedLog.args.amount.toString()
+                token: parsedLog.args.token,
+                amount: parsedLog.args.amount.toString(),
+                stake: parsedLog.args.stake.toString()
               });
             }
             break;
@@ -199,7 +229,8 @@ serve(async (req) => {
     console.log(`Job status on-chain: ${jobData.status}`);
     
     // Allow release for IN_PROGRESS (2) or SUBMITTED (3) status
-    if (jobData.status !== 2 && jobData.status !== 3) {
+    const onChainStatus = Number(jobData.status);
+    if (onChainStatus !== 2 && onChainStatus !== 3) {
       console.log(`⚠️ Warning: Job status is ${jobData.status}, expected 2 (IN_PROGRESS) or 3 (SUBMITTED)`);
       console.log(`Proceeding with release anyway - smart contract will enforce correct status`);
     }

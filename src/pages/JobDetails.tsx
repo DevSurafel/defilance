@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useEscrow } from "@/hooks/useEscrow";
+import { ESCROW_CONTRACT_ADDRESS, USDC_CONTRACT_ADDRESS } from "@/config";
 
 const JobDetails = () => {
   const { id } = useParams();
@@ -449,45 +450,26 @@ const JobDetails = () => {
           .single();
 
         if (listing?.account_name) {
-          // Call backend to verify escrow owns the channel
-          const transferServiceUrl = import.meta.env.VITE_TRANSFER_SERVICE_URL;
-          const transferServiceSecret = import.meta.env.VITE_TRANSFER_SERVICE_SECRET;
-
-          // Check if backend is configured
-          if (!transferServiceUrl || !transferServiceSecret || 
-              transferServiceUrl.includes('YOUR_') || 
-              transferServiceSecret.includes('YOUR_')) {
-            toast({
-              title: "⚠️ Ownership Not Verified",
-              description: "You must transfer channel ownership to @defiescrow before confirming. The escrow will verify ownership before releasing payment.",
-              variant: "destructive",
-              duration: 10000
-            });
-            return;
-          }
-
+          // Ask the backend to verify that the escrow account owns the channel.
+          // The transfer service secret stays on the server (edge function);
+          // it used to be shipped to the browser as VITE_TRANSFER_SERVICE_SECRET.
           try {
             toast({
               title: "Verifying Ownership",
               description: "Checking if ownership was transferred to escrow...",
             });
 
-            const ownershipResponse = await fetch(`${transferServiceUrl}/api/check-ownership`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-API-Secret': transferServiceSecret,
-              },
-              body: JSON.stringify({
-                channelUsername: listing.account_name
-              }),
-            });
+            const { data: ownershipResult, error: ownershipError } = await supabase.functions.invoke(
+              'telegram-auto-transfer',
+              { body: { action: 'check-ownership', jobId: id } }
+            );
 
-            if (!ownershipResponse.ok) {
-              throw new Error(`API returned status ${ownershipResponse.status}`);
+            if (ownershipError) {
+              throw new Error(ownershipError.message);
             }
-
-            const ownershipResult = await ownershipResponse.json();
+            if (ownershipResult?.error) {
+              throw new Error(ownershipResult.error);
+            }
             console.log('Ownership check result:', ownershipResult);
 
             // Check if the response indicates ownership is NOT transferred
@@ -553,7 +535,8 @@ const JobDetails = () => {
               {
                 body: {
                   jobId: id,
-                  channelUsername: '' // Let the edge function get it from the listing and wallet from jobs table
+                  channelUsername: '', // The edge function reads it from the listing
+                  sellerWalletAddress,
                 }
               }
             );
@@ -566,10 +549,16 @@ const JobDetails = () => {
                 variant: "destructive",
                 duration: 10000
               });
-            } else if (transferResult?.success) {
+            } else if (transferResult?.success && transferResult?.paymentReleased) {
               toast({
                 title: "✅ Transfer Complete!",
                 description: `Ownership transferred to buyer and payment auto-released to ${sellerWalletAddress.slice(0, 6)}...${sellerWalletAddress.slice(-4)}`,
+                duration: 8000
+              });
+            } else if (transferResult?.success) {
+              toast({
+                title: "✅ Ownership Transferred",
+                description: transferResult.message || "Payment will be released once the escrow is funded and verified.",
                 duration: 8000
               });
             }
@@ -1039,8 +1028,8 @@ const JobDetails = () => {
                 jobId={id!}
                 freelancerAddress={job.freelancer?.wallet_address || ''}
                 amountUSDC={String(job.budget_usdc || Number((job.budget_eth || 0) * 2000).toFixed(2))}
-                escrowContractAddress={import.meta.env.VITE_ESCROW_CONTRACT_ADDRESS}
-                usdcContractAddress="0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582"
+                escrowContractAddress={ESCROW_CONTRACT_ADDRESS}
+                usdcContractAddress={USDC_CONTRACT_ADDRESS}
                 requiresStake={job.requires_freelancer_stake || false}
                 allowedRevisions={job.allowed_revisions || 3}
               />

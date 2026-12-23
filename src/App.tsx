@@ -16,7 +16,6 @@ import Escrow from "./pages/Escrow";
 import ArbitratorDashboard from "./pages/ArbitratorDashboard";
 import AdminAuth from "./pages/AdminAuth";
 import PlatformReviews from "./pages/PlatformReviews";
-import AssignAdmin from "./pages/AssignAdmin";
 import SocialMediaMarketplace from "./pages/SocialMediaMarketplace";
 import SocialMediaFavorites from "./pages/SocialMediaFavorites";
 import SocialMediaListingDetail from "./pages/SocialMediaListingDetail";
@@ -40,7 +39,6 @@ const App = () => (
           <Route path="/jobs/:id" element={<JobDetails />} />
           <Route path="/escrow" element={<Escrow />} />
           <Route path="/admin" element={<AdminAuth />} />
-          <Route path="/assign-admin" element={<AssignAdmin />} />
           <Route path="/arbitrator" element={<ArbitratorDashboard />} />
           <Route path="/reviews" element={<PlatformReviews />} />
           <Route path="/social-media" element={<SocialMediaMarketplace />} />

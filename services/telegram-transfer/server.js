@@ -20,7 +20,14 @@ const API_ID = parseInt(process.env.TELEGRAM_API_ID);
 const API_HASH = process.env.TELEGRAM_API_HASH;
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const API_SECRET = process.env.API_SECRET || 'change-me-in-production';
+const API_SECRET = process.env.API_SECRET;
+
+// Refuse to start with a guessable default secret: anyone who knows it could
+// make the escrow Telegram account transfer channels.
+if (!API_SECRET || API_SECRET.length < 16) {
+  console.error('❌ API_SECRET must be set (16+ characters). It must match TRANSFER_SERVICE_SECRET in Supabase.');
+  process.exit(1);
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 

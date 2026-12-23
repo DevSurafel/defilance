@@ -2,15 +2,10 @@ import { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/anyClient';
+import { ESCROW_CONTRACT_ADDRESS, USDC_CONTRACT_ADDRESS } from '@/config';
 
-// Polygon Amoy Testnet USDC address (Official Circle USDC)
-const USDC_CONTRACT_ADDRESS = '0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582'; // Polygon Amoy Testnet
-// Note: This is Circle's official test USDC which may have blacklist restrictions
-// For Polygon Mainnet use: 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359
-// If you encounter blacklist errors, use fresh wallet addresses or deploy your own test token
-
-// Your deployed escrow contract address on Polygon Amoy Testnet
-const ESCROW_CONTRACT_ADDRESS = '0x0CC3Fb461bC523d51403d1DB97CB09b49510ceB9';
+// Contract addresses come from src/config.ts (VITE_ESCROW_CONTRACT_ADDRESS /
+// VITE_USDC_CONTRACT_ADDRESS, with the Amoy demo deployment as fallback).
 
 // Network configuration
 const POLYGON_AMOY_CHAIN_ID = 80002n;

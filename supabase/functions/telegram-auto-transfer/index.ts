@@ -14,6 +14,13 @@ const transferServiceSecret = Deno.env.get('TRANSFER_SERVICE_SECRET')!;
 const rpcUrl = Deno.env.get('RPC_URL')!;
 const walletPrivateKey = Deno.env.get('WALLET_PRIVATE_KEY')!;
 const contractAddress = Deno.env.get('CONTRACT_ADDRESS')!;
+const appUrl = (Deno.env.get('APP_URL') || 'https://de-fi-lance-beta.vercel.app').replace(/\/$/, '');
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
 
 const ESCROW_ABI = [
   'function approveJob(uint256 jobId) external',
@@ -37,23 +44,25 @@ serve(async (req) => {
     const body = await req.json();
     console.log('📨 Request received:', JSON.stringify(body));
     
-    const { jobId, channelUsername, sellerWalletAddress } = body;
+    const { jobId, channelUsername, action } = body;
     
     if (!jobId) {
-      throw new Error('jobId is required');
-    }
-
-    if (!sellerWalletAddress || !sellerWalletAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
-      throw new Error('Valid seller wallet address is required');
+      return jsonResponse({ error: 'jobId is required' }, 400);
     }
 
     if (!transferServiceUrl || !transferServiceSecret) {
       throw new Error('Transfer service not configured. Set TRANSFER_SERVICE_URL and TRANSFER_SERVICE_SECRET.');
     }
 
-    console.log('🔍 Processing Telegram auto-transfer for job:', jobId);
-
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Authenticate the caller: only the seller of this job may trigger
+    // an ownership check or transfer.
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return jsonResponse({ error: 'Unauthorized' }, 401);
+    }
 
     // Get job details
     const { data: job, error: jobError } = await supabase
@@ -63,11 +72,54 @@ serve(async (req) => {
       .single();
 
     if (jobError || !job) {
-      throw new Error(`Failed to fetch job: ${jobError?.message}`);
+      return jsonResponse({ error: 'Job not found' }, 404);
     }
 
+    if (job.freelancer_id !== authData.user.id) {
+      return jsonResponse({ error: 'Only the seller of this job can do this' }, 403);
+    }
+
+    // Lightweight mode used by the frontend before the seller confirms the
+    // transfer. It proxies the check so the service secret never reaches the browser.
+    if (action === 'check-ownership') {
+      const { data: listingForCheck } = await supabase
+        .from('social_media_listings')
+        .select('account_name')
+        .eq('id', job.listing_id)
+        .single();
+
+      if (!listingForCheck?.account_name) {
+        return jsonResponse({ error: 'Listing has no channel username' }, 400);
+      }
+
+      const checkResponse = await fetch(`${transferServiceUrl}/api/check-ownership`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Secret': transferServiceSecret,
+        },
+        body: JSON.stringify({ channelUsername: listingForCheck.account_name }),
+      });
+      const checkResult = await checkResponse.json().catch(() => ({}));
+      if (!checkResponse.ok) {
+        return jsonResponse({ error: checkResult.error || `Transfer service returned ${checkResponse.status}` }, 502);
+      }
+      return jsonResponse(checkResult);
+    }
+
+    // The frontend may pass the wallet explicitly; otherwise use the one the
+    // seller saved on the job when confirming the transfer.
+    const sellerWalletAddress: string | undefined =
+      body.sellerWalletAddress || job.freelancer_wallet_address;
+
+    if (!sellerWalletAddress || !/^0x[a-fA-F0-9]{40}$/.test(sellerWalletAddress)) {
+      return jsonResponse({ error: 'Valid seller wallet address is required' }, 400);
+    }
+
+    console.log('🔍 Processing Telegram auto-transfer for job:', jobId);
+
     if (job.status !== 'awaiting_escrow_verification') {
-      throw new Error(`Job status is ${job.status}, expected awaiting_escrow_verification`);
+      return jsonResponse({ error: `Job status is ${job.status}, expected awaiting_escrow_verification` }, 409);
     }
 
     // Get listing details
@@ -141,6 +193,7 @@ serve(async (req) => {
 
     // Transfer complete - check if job is funded on-chain
     console.log('🔍 Checking if job is funded on blockchain...');
+    let paymentReleased = false;
     
     try {
       // Connect to blockchain
@@ -179,7 +232,7 @@ serve(async (req) => {
             body: {
               recipient_id: job.client_id,
               message: `⚠️ Action Required!\n\n${listing.account_name} has been transferred to you, but the escrow payment has not been funded yet.\n\n🔒 Please fund the escrow to complete the purchase and release payment to the seller.`,
-              url: `https://your-app-url.com/jobs/${jobId}`,
+              url: `${appUrl}/jobs/${jobId}`,
               button_text: 'Fund Escrow'
             }
           });
@@ -225,6 +278,8 @@ serve(async (req) => {
           })
           .eq('id', jobId);
 
+        paymentReleased = true;
+
         if (statusError) {
           console.error('❌ Failed to update job status:', statusError);
         } else {
@@ -253,7 +308,7 @@ serve(async (req) => {
             body: {
               recipient_id: job.client_id,
               message: `⚠️ Action Required!\n\n${listing.account_name} has been transferred to you, but escrow is not funded.\n\n🔒 Please fund the escrow to complete payment.`,
-              url: `https://your-app-url.com/jobs/${jobId}`,
+              url: `${appUrl}/jobs/${jobId}`,
               button_text: 'Fund Escrow'
             }
           });
@@ -289,12 +344,14 @@ serve(async (req) => {
     }
 
     // Notify buyer that transfer is complete
-    try {
+    // (only when payment was actually released; otherwise the buyer already got
+    // a "fund the escrow" reminder above)
+    if (paymentReleased) try {
       await supabase.functions.invoke('send-telegram-notification', {
         body: {
           recipient_id: job.client_id,
           message: `🎉 Transfer Complete!\n\n${listing.account_name} has been successfully transferred to you and payment has been released to the seller.\n\n✅ Transaction completed!`,
-          url: `https://your-app-url.com/jobs/${jobId}`,
+          url: `${appUrl}/jobs/${jobId}`,
           button_text: 'View Purchase'
         }
       });
@@ -305,12 +362,12 @@ serve(async (req) => {
 
     // Notify seller that payment is released
     const walletShort = `${sellerWalletAddress.slice(0, 6)}...${sellerWalletAddress.slice(-4)}`;
-    try {
+    if (paymentReleased) try {
       await supabase.functions.invoke('send-telegram-notification', {
         body: {
           recipient_id: job.freelancer_id,
           message: `💰 Payment Released!\n\nOwnership of ${listing.account_name} has been transferred to the buyer and payment has been automatically released to your wallet (${walletShort}).\n\n✅ Sale completed!`,
-          url: `https://your-app-url.com/jobs/${jobId}`,
+          url: `${appUrl}/jobs/${jobId}`,
           button_text: 'View Sale'
         }
       });
@@ -322,9 +379,12 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: 'Ownership transferred and payment released successfully!',
+        paymentReleased,
+        message: paymentReleased
+          ? 'Ownership transferred and payment released successfully!'
+          : 'Ownership transferred. Payment is pending escrow funding or manual review.',
         jobId: jobId,
-        status: 'completed'
+        status: paymentReleased ? 'completed' : 'under_review'
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
@@ -332,10 +392,7 @@ serve(async (req) => {
   } catch (error: any) {
     console.error('❌ Error in telegram-auto-transfer:', error);
     return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        stack: error.stack 
-      }),
+      JSON.stringify({ error: error.message }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
