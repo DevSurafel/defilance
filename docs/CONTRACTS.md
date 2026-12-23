@@ -1,5 +1,7 @@
 # DeFiLance Escrow Smart Contract
 
+> **Note:** historical notes written during development. Some steps (Mumbai testnet, hard-coded keys in the Hardhat config) are out of date. For the current setup see the main [README](../README.md), `hardhat.config.cjs` and `.env.example`.
+
 This directory contains the Solidity smart contract for the DeFiLance escrow system.
 
 ## 📋 Overview

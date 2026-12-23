@@ -1,5 +1,7 @@
 # Telegram Transfer Payment Release Fix
 
+> **Note:** historical notes written during development. Some steps (Mumbai testnet, hard-coded keys in the Hardhat config) are out of date. For the current setup see the main [README](../README.md), `hardhat.config.cjs` and `.env.example`.
+
 ## Problem
 After Telegram ownership transfer completed, the database showed the job as `completed` but the smart contract never released the payment from escrow to the seller and platform wallet.
 

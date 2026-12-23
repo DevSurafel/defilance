@@ -1,320 +1,242 @@
-# DeFiLance - Decentralized Freelance Marketplace
-
-![DeFiLance Banner](https://img.shields.io/badge/DeFiLance-Blockchain%20Marketplace-blue?style=for-the-badge&logo=ethereum)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Polygon](https://img.shields.io/badge/Polygon-Amoy%20Testnet-8247E5?style=flat&logo=polygon)](https://polygon.technology/)
-
-A revolutionary blockchain-powered freelance marketplace that combines the security of smart contracts with the convenience of traditional platforms. DeFiLance offers transparent escrow management, instant cryptocurrency payments, and decentralized dispute resolution.
-
-## 🌟 Key Features
-
-### 💼 Core Marketplace
-- **Smart Contract Escrow**: Automated payment management using Polygon blockchain
-- **Job Posting & Bidding**: Create jobs, receive competitive bids from freelancers
-- **Real-Time Chat**: Integrated messaging system for seamless communication
-- **Milestone Tracking**: Monitor project progress with deadline enforcement
-- **Reputation System**: On-chain reviews and ratings for trust building
-
-### 🛡️ Security Features
-- **Blockchain Escrow**: Funds locked in smart contracts until work completion
-- **Dispute Resolution**: Decentralized arbitration with evidence submission
-- **Revision Management**: Built-in workflow for work revisions
-- **Stake Requirements**: Optional deposits to prevent fraud
-- **Row Level Security**: Database-level access control
-
-### 🌐 Additional Features
-- **Social Media Marketplace**: Buy and sell verified social media accounts
-- **Telegram Integration**: Instant notifications for all platform activities
-- **Multi-Token Support**: USDC, DAI, and other ERC-20 stablecoins
-- **IPFS Storage**: Decentralized storage for work submissions
-- **Wallet Integration**: MetaMask and WalletConnect support
-
-## 🚀 Technology Stack
-
-### Frontend
-- **React 18** with TypeScript for type-safe development
-- **Vite** for lightning-fast build tooling
-- **Tailwind CSS** for modern, responsive design
-- **shadcn/ui** for beautiful, accessible components
-- **TanStack Query** for efficient data fetching and caching
-
-### Blockchain
-- **Solidity 0.8.20** for smart contract development
-- **Hardhat** for Ethereum development environment
-- **OpenZeppelin** for secure, audited contract libraries
-- **Polygon Network** (Amoy Testnet) for low-cost transactions
-- **Ethers.js & WalletConnect** for Web3 integration
-
-### Backend
-- **Lovable Cloud** (Supabase) for backend infrastructure
-- **PostgreSQL** with Row Level Security policies
-- **Edge Functions** for serverless backend logic
-- **Real-time Subscriptions** for live data updates
-- **IPFS** for decentralized file storage
-
-### External Services
-- **Telegram Bot API** for notifications
-- **MongoDB** for additional data storage
-- **Pinata/Web3.Storage** for IPFS pinning
-
-## 📋 Prerequisites
-
-Before you begin, ensure you have the following installed:
-- **Node.js** (v18 or higher) - [Download](https://nodejs.org/)
-- **npm** or **bun** package manager
-- **MetaMask** browser extension - [Install](https://metamask.io/)
-- **Git** for version control
-
-## 🔧 Installation & Setup
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/yourusername/defilance.git
-cd defilance
-```
-
-### 2. Install Dependencies
-```bash
-npm install
-# or
-bun install
-```
-
-### 3. Configure Environment Variables
-
-Create a `.env` file in the root directory:
-
-```env
-# Supabase
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
-VITE_SUPABASE_PROJECT_ID=your_project_id
-
-# Smart Contract
-VITE_ESCROW_CONTRACT_ADDRESS=0x0CC3Fb461bC523d51403d1DB97CB09b49510ceB9
-VITE_POLYGON_RPC_URL=https://rpc-amoy.polygon.technology
-
-# Telegram Bot (Optional)
-TELEGRAM_BOT_TOKEN=your_bot_token
-
-# MongoDB (Optional)
-MONGODB_URI=your_mongodb_connection_string
-
-# IPFS (Optional)
-PINATA_API_KEY=your_pinata_key
-PINATA_SECRET_KEY=your_pinata_secret
-```
-
-### 4. Start Development Server
-```bash
-npm run dev
-# or
-bun dev
-```
-
-The app will be available at `http://localhost:5173`
-
-## 🔐 Smart Contract Deployment
-
-### Deploy Escrow Contract
-
-1. **Install Hardhat Dependencies**
-```bash
-npm install --save-dev hardhat @nomicfoundation/hardhat-toolbox
-```
-
-2. **Configure Hardhat** (`hardhat.config.cjs`)
-```javascript
-require("@nomicfoundation/hardhat-toolbox");
-require("dotenv").config();
-
-module.exports = {
-  solidity: "0.8.20",
-  networks: {
-    polygonAmoy: {
-      url: "https://rpc-amoy.polygon.technology",
-      accounts: [process.env.PRIVATE_KEY],
-      chainId: 80002
-    }
-  }
-};
-```
-
-3. **Deploy Contract**
-```bash
-npx hardhat run scripts/deploy.cjs --network polygonAmoy
-```
-
-4. **Verify Contract** (Optional)
-```bash
-npx hardhat verify --network polygonAmoy DEPLOYED_CONTRACT_ADDRESS "PLATFORM_WALLET_ADDRESS"
-```
-
-## 📱 Usage Guide
-
-### For Clients
-
-1. **Connect Wallet**: Click "Connect Wallet" and approve MetaMask connection
-2. **Post a Job**: Navigate to Dashboard → "Post Job"
-3. **Fund Escrow**: Deposit payment + 2.5% platform fee
-4. **Review Bids**: Evaluate freelancer proposals
-5. **Select Freelancer**: Choose the best bid
-6. **Review Work**: Approve or request revisions
-7. **Release Payment**: Funds automatically released on approval
-
-### For Freelancers
-
-1. **Connect Wallet**: Set up your crypto wallet
-2. **Browse Jobs**: Explore available projects
-3. **Submit Bid**: Propose your rate and timeline
-4. **Work on Project**: Complete the job requirements
-5. **Submit Work**: Upload deliverables to IPFS
-6. **Receive Payment**: Get paid instantly upon approval
-
-### For Arbitrators
-
-1. **Get Assigned**: Platform admins assign arbitrator role
-2. **Review Disputes**: Access disputed jobs
-3. **Evaluate Evidence**: Review submissions from both parties
-4. **Resolve Fairly**: Decide payment distribution (0-100%)
-
-## 🏗️ Project Structure
-
-```
-defilance/
-├── contracts/              # Smart contracts
-│   ├── Escrow.sol         # Main escrow contract
-│   └── PaymentGateway.sol # Payment processing
-├── scripts/               # Deployment scripts
-├── src/
-│   ├── components/        # React components
-│   │   ├── ui/           # shadcn/ui components
-│   │   ├── JobPostDialog.tsx
-│   │   ├── BidsPanel.tsx
-│   │   └── WalletConnectFunding.tsx
-│   ├── hooks/            # Custom React hooks
-│   │   ├── useEscrow.ts
-│   │   ├── useJobs.ts
-│   │   └── useBids.ts
-│   ├── pages/            # Page components
-│   │   ├── Home.tsx
-│   │   ├── Marketplace.tsx
-│   │   ├── Escrow.tsx
-│   │   └── Dashboard.tsx
-│   ├── integrations/     # External integrations
-│   │   └── supabase/
-│   └── utils/            # Utility functions
-├── supabase/
-│   ├── functions/        # Edge functions
-│   │   ├── ipfs-upload/
-│   │   ├── telegram-webhook/
-│   │   └── release-payment/
-│   └── migrations/       # Database migrations
-└── artifacts/            # Compiled contracts
-```
-
-## 🧪 Testing
-
-### Run Frontend Tests
-```bash
-npm test
-```
-
-### Run Smart Contract Tests
-```bash
-npx hardhat test
-```
-
-### Run E2E Tests
-```bash
-npm run test:e2e
-```
-
-## 📊 Database Schema
-
-### Core Tables
-
-- **profiles**: User profiles and wallet addresses
-- **jobs**: Job listings with escrow details
-- **bids**: Freelancer proposals
-- **messages**: Chat conversations
-- **disputes**: Dispute records with evidence
-- **reviews**: On-chain ratings and reviews
-- **social_media_listings**: Social media accounts for sale
-- **transactions**: Payment history
-
-For detailed schema, see [Database Documentation](./docs/DATABASE.md)
-
-## 🔒 Security
-
-### Smart Contract Security
-- ✅ ReentrancyGuard protection
-- ✅ OpenZeppelin audited libraries
-- ✅ Access control modifiers
-- ✅ Deadline enforcement
-- ✅ Stake slashing for bad actors
-
-### Backend Security
-- ✅ Row Level Security (RLS) policies
-- ✅ JWT authentication
-- ✅ Input validation and sanitization
-- ✅ Rate limiting on API endpoints
-- ✅ Encrypted secret management
-
-### Audit Status
-- Smart contracts: **Pending professional audit**
-- Backend: **Internal security review completed**
-
-## 🚢 Deployment
-
-### Frontend Deployment (Vercel)
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel --prod
-```
-
-
-### Smart Contract Deployment
-See [Smart Contract Deployment Guide](#-smart-contract-deployment)
-
-## 📚 Documentation
-
-- [Smart Contract Documentation](./contracts/README.md)
-- [API Documentation](./docs/API.md)
-- [Architecture Guide](./docs/ARCHITECTURE.md)
-- [Deployment Guide](./DEPLOYMENT_GUIDE.md)
-- [MongoDB Setup](./MONGODB_SETUP.md)
-- [Telegram Integration](./TELEGRAM_AUTO_TRANSFER_UPDATED.md)
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-
-
-## 🌐 Links
-
-- **Live Demo**: [https://dfm-tau.vercel.app](https://dfm-tau.vercel.app)
-
-
-
-## 🙏 Acknowledgments
-
-- [OpenZeppelin](https://openzeppelin.com/) for secure smart contract libraries
-- [Polygon](https://polygon.technology/) for scalable blockchain infrastructure
-- [Lovable](https://lovable.dev/) for rapid fullstack development
-- [shadcn/ui](https://ui.shadcn.com/) for beautiful component library
-
+# DeFiLance
+
+**A decentralized freelance and social media account marketplace with on-chain USDC escrow on Polygon.**
+
+[![CI](https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.20-363636?logo=solidity)
+![Hardhat](https://img.shields.io/badge/Hardhat-2-FFF100?logo=hardhat&logoColor=black)
+![Polygon](https://img.shields.io/badge/Polygon-Amoy%20testnet-8247E5?logo=polygon&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Live demo (Polygon Amoy testnet):** https://de-fi-lance-beta.vercel.app
 
 ---
 
-**Built with ❤️ using Blockchain Technology**
+## Overview
+
+DeFiLance connects clients and freelancers and keeps the money in a smart contract instead of a company bank account. A client funds a job in USDC, the funds are locked in the `DeFiLanceEscrow` contract, and they are released only when the client approves the work, when the review window expires, or when an arbitrator resolves a dispute.
+
+The same escrow also powers a **social media account marketplace**: sellers list Telegram channels/groups and other accounts, buyers pay into escrow, and for Telegram the platform can verify and transfer channel ownership automatically before paying the seller.
+
+The frontend was scaffolded with [Lovable](https://lovable.dev) (React + Vite + shadcn/ui) and then extended with the smart contracts, Supabase edge functions, wallet flows and Telegram automation.
+
+## Features
+
+**Freelance marketplace**
+- Post jobs, browse the marketplace, place and accept bids
+- Real-time chat between client and freelancer (Supabase Realtime)
+- Work submission with IPFS upload (Pinata) and optional Git commit hash
+- Revision requests with a per-job revision limit
+- Ratings, reviews and public profiles, plus platform reviews
+
+**On-chain escrow (Polygon, USDC)**
+- Funds locked per job in `DeFiLanceEscrow` (OpenZeppelin `ReentrancyGuard`, `Ownable`, `SafeERC20`)
+- Optional freelancer stake (5%) that can be slashed in a dispute
+- 30-day submission window, 7-day review window and permissionless auto-release
+- Client can reclaim funds if no work is submitted in time
+- Disputes with an arbitration deposit (2%), percentage-based rulings and reputation strikes
+- Configurable platform fee (2% default, capped at 10% on-chain)
+- MetaMask and WalletConnect (QR code) funding
+
+**Social media marketplace**
+- List, search, favorite and buy social media accounts
+- Seller credential hand-over and buyer verification panels
+- Automated Telegram channel ownership check and transfer through an escrow account, followed by on-chain payment release
+
+**Platform**
+- Telegram bot: account linking and notifications for bids, messages, payments and disputes
+- Admin login and arbitrator dashboard for resolving disputes
+- Row Level Security on every Supabase table
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant UI as React app
+    participant E as DeFiLanceEscrow (Polygon)
+    participant F as Freelancer
+    participant S as Supabase edge functions
+
+    C->>UI: Accept bid, fund job
+    UI->>E: approve USDC + fundJob()
+    F->>UI: Upload deliverable
+    UI->>S: ipfs-upload (Pinata)
+    UI->>E: submitWork(ipfsHash, commit)
+    alt Client approves
+        C->>UI: Approve
+        UI->>S: release-payment (client or admin only)
+        S->>E: releaseAfterTransferToAddress()
+        E-->>F: amount - fee (+ stake)
+    else Client asks for changes
+        UI->>E: requestRevision() / submitRevision()
+    else Dispute
+        UI->>E: raiseDispute() (2% deposit)
+        Note over E: Arbitrator calls resolveDispute(split)
+    else Client silent for 7 days
+        F->>E: autoReleasePayment()
+    end
+```
+
+```mermaid
+flowchart LR
+    subgraph Browser
+      A[React + Vite + shadcn/ui] -->|ethers.js| W[MetaMask / WalletConnect]
+    end
+    A -->|supabase-js| DB[(Supabase Postgres + RLS)]
+    A -->|invoke| EF[Supabase edge functions]
+    W --> SC[DeFiLanceEscrow on Polygon Amoy]
+    EF -->|arbitrator wallet| SC
+    EF --> TG[Telegram Bot API]
+    EF --> IPFS[Pinata / IPFS]
+    EF -->|X-API-Secret| TS[Telegram transfer service<br/>services/telegram-transfer]
+```
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, TypeScript, Vite 5, Tailwind CSS, shadcn/ui (Radix), TanStack Query, React Router |
+| Web3 | Solidity 0.8.20, Hardhat 2, OpenZeppelin Contracts 5, ethers v6, WalletConnect |
+| Backend | Supabase (Postgres, Auth, Realtime, Deno edge functions) |
+| Integrations | Telegram Bot API, GramJS (transfer service), Pinata IPFS |
+| Hosting | Vercel (frontend), Supabase, Render (transfer service) |
+
+## Getting started
+
+### Prerequisites
+- Node.js 18+ and npm
+- MetaMask with Polygon Amoy test MATIC and test USDC
+- A Supabase project (for your own backend)
+
+### Install and run
+
+```bash
+git clone https://github.com/DevSurafel/DECENTRALIZED-MARKETPLACE.git
+cd DECENTRALIZED-MARKETPLACE
+npm install
+cp .env.example .env   # fill in the values you need
+npm run dev            # http://localhost:8080
+```
+
+### Environment variables
+
+All variables are documented in [`.env.example`](.env.example).
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `VITE_ESCROW_CONTRACT_ADDRESS` | frontend | Escrow contract (falls back to the demo deployment) |
+| `VITE_USDC_CONTRACT_ADDRESS` | frontend | Payment token (falls back to Circle test USDC on Amoy) |
+| `DEPLOYER_PRIVATE_KEY`, `AMOY_RPC_URL` | Hardhat | Deploying contracts |
+| `PLATFORM_WALLET`, `ARBITRATOR_WALLET`, `CONTRACT_ADDRESS` | Hardhat scripts | Constructor argument and admin scripts |
+| `WALLET_PRIVATE_KEY`, `RPC_URL`, `CONTRACT_ADDRESS` | Supabase secrets | Arbitrator wallet used by `release-payment` / `telegram-auto-transfer` |
+| `TELEGRAM_BOT_TOKEN` | Supabase secrets | Notifications and account linking |
+| `TRANSFER_SERVICE_URL`, `TRANSFER_SERVICE_SECRET`, `APP_URL` | Supabase secrets | Telegram ownership transfer |
+| `PINATA_API_KEY`, `PINATA_SECRET_KEY` | Supabase secrets | IPFS uploads |
+
+> Anything prefixed with `VITE_` is bundled into the public JavaScript. Keep private keys and service secrets in Supabase secrets (`supabase secrets set NAME=value`), never in `VITE_*` variables.
+
+### Smart contracts
+
+```bash
+npm run compile                 # npx hardhat compile
+npm run test:contracts          # npx hardhat test
+npm run deploy:amoy             # deploys DeFiLanceEscrow to Polygon Amoy
+```
+
+`scripts/` also contains `set-arbitrator.cjs`, `update-platform-settings.cjs` and `deploy-payment-gateway.cjs`; all of them read addresses from `.env`.
+
+### Supabase
+
+```bash
+supabase link --project-ref <your-project-ref>
+supabase db push                                  # apply supabase/migrations
+supabase secrets set WALLET_PRIVATE_KEY=... RPC_URL=... CONTRACT_ADDRESS=...
+supabase functions deploy release-payment telegram-auto-transfer send-telegram-notification ipfs-upload
+```
+
+To make a user an admin, run `SELECT public.assign_admin_role('user@example.com');` in the Supabase SQL editor.
+
+### Telegram transfer service (optional)
+
+`services/telegram-transfer` is a small Express + GramJS service that logs in as the escrow Telegram account, checks channel ownership and transfers it to the buyer. Deploy it separately (for example on Render) with the variables in `services/telegram-transfer/.env.example`, and set the same secret as `TRANSFER_SERVICE_SECRET` in Supabase.
+
+## Usage
+
+1. Sign up, link your wallet and (optionally) your Telegram account on the profile page.
+2. **Client:** post a job, review bids, accept one, then fund the escrow with MetaMask or the WalletConnect QR code.
+3. **Freelancer:** submit the work (uploaded to IPFS); the client approves, requests a revision or opens a dispute.
+4. **Arbitrator/admin:** sign in at `/admin` and resolve disputes from `/arbitrator`.
+5. **Social media sale:** the seller lists an account at `/social-media`; after the buyer funds escrow, the seller hands over credentials or transfers Telegram ownership to the escrow account, and payment is released after verification.
+
+## Project structure
+
+```
+.
+├── contracts/
+│   ├── Escrow.sol               # DeFiLanceEscrow
+│   ├── PaymentGateway.sol       # one-transaction funding helper
+│   └── test/MockUSDC.sol        # test token
+├── scripts/                     # Hardhat deploy/admin scripts (.cjs)
+├── test/Escrow.test.cjs         # Hardhat test suite
+├── src/
+│   ├── components/              # feature components + shadcn/ui
+│   ├── hooks/                   # useEscrow, useJobs, useBids, useDisputes, ...
+│   ├── pages/                   # routes (Marketplace, JobDetails, Escrow, ...)
+│   ├── integrations/supabase/   # client and generated types
+│   └── config.ts                # public contract addresses
+├── supabase/
+│   ├── functions/               # Deno edge functions
+│   └── migrations/              # Postgres schema + RLS
+├── services/telegram-transfer/  # GramJS ownership transfer service
+├── docs/                        # deployment notes and project Gantt chart
+└── .github/workflows/ci.yml     # build + contract tests
+```
+
+The `mongodb-*` and `fetch-social-media-data` edge functions are experimental and are not called by the current frontend.
+
+## Tests
+
+```bash
+npm run test:contracts
+```
+
+16 Hardhat tests cover funding and stakes, approval and fee split, access control, revisions and limits, auto-release, reclaim after the deadline, arbitrator release, dispute rulings (including a regression test for a fee underflow) and the `PaymentGateway` owner check. GitHub Actions runs the frontend build and the contract tests on every push.
+
+## Recent improvements
+
+- **Security:** `release-payment` now requires the job's client or an admin (it was callable by anyone); `telegram-auto-transfer` only accepts the job's seller; the public `/assign-admin` page and the open `assign_admin_role` RPC were locked down; the transfer service secret no longer ships to the browser; committed `.env` secrets were removed from the tree.
+- **Contracts:** `SafeERC20` transfers, proportional platform fee in `resolveDispute` (fixes a revert on small freelancer shares), non-payable `raiseDispute`, owner-only `PaymentGateway.recoverTokens`.
+- **Bug fixes:** deploy script passed the USDC address as the platform wallet; `JobFunded` ABI in `release-payment` did not match the contract; Telegram auto-transfer rejected every request because the wallet address was never sent.
+- **Tooling:** Hardhat test suite, CI workflow, env-driven scripts, `.env.example`, cleaned repository layout.
+
+## Roadmap
+
+- Let `PaymentGateway` fund jobs on behalf of the real client (today the gateway contract becomes the on-chain client)
+- Mainnet deployment with an audited contract
+- Frontend unit tests and code splitting for the large bundle
+- Multi-arbitrator voting for disputes
+
+## Security notes
+
+The contracts have not been professionally audited and the live demo runs on the Amoy testnet. Do not use them with real funds without a review.
+
+## Acknowledgements
+
+- UI scaffolded with [Lovable](https://lovable.dev) and [shadcn/ui](https://ui.shadcn.com)
+- [OpenZeppelin Contracts](https://openzeppelin.com/contracts) for `ReentrancyGuard`, `Ownable` and `SafeERC20`
+- [GramJS](https://gram.js.org) for the Telegram transfer service
+
+## License
+
+[MIT](LICENSE)
+
+## Author
+
+**Surafel Diriba**
+- GitHub: [@DevSurafel](https://github.com/DevSurafel)
+- Portfolio: [devsurafel.github.io](https://devsurafel.github.io)

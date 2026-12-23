@@ -1,5 +1,7 @@
 # Polygon & USDC Deployment Guide
 
+> **Note:** historical notes written during development. Some steps (Mumbai testnet, hard-coded keys in the Hardhat config) are out of date. For the current setup see the main [README](../README.md), `hardhat.config.cjs` and `.env.example`.
+
 ## Overview
 This guide covers deploying the DeFiLance Escrow smart contract on Polygon with USDC payments.
 
