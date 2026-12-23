@@ -1,6 +1,11 @@
 require("dotenv").config();
 require("@nomicfoundation/hardhat-ethers");
 
+// Only attach a deployer account when a key is configured, so that
+// `npx hardhat compile` and `npx hardhat test` work without any secrets.
+const deployerKey = process.env.DEPLOYER_PRIVATE_KEY;
+const accounts = deployerKey ? [deployerKey] : [];
+
 module.exports = {
     solidity: {
         version: "0.8.20",
@@ -14,8 +19,8 @@ module.exports = {
     },
     networks: {
         polygonAmoy: {
-            url: "https://rpc-amoy.polygon.technology",
-            accounts: [process.env.DEPLOYER_PRIVATE_KEY],
+            url: process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology",
+            accounts,
             chainId: 80002
         }
     }

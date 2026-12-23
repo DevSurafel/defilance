@@ -23,3 +23,19 @@ dist-ssr
 *.sln
 *.sw?
 
+
+# Environment files (never commit real secrets; see .env.example)
+.env
+.env.*
+!.env.example
+
+# Hardhat build output
+artifacts
+cache
+typechain-types
+coverage
+coverage.json
+
+# Supabase CLI local state
+supabase/.temp
+supabase/.branches
