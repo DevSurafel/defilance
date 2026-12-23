@@ -1,11 +1,14 @@
+require("dotenv").config();
 const hre = require("hardhat");
 
 async function main() {
     console.log("Deploying PaymentGateway to Polygon Amoy...");
 
-    // Your existing contract addresses
-    const ESCROW_ADDRESS = "0xb95A71b5EfDb52eEa055eBD27168DC49E6c6685b";
-    const USDC_ADDRESS = "0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582";
+    const ESCROW_ADDRESS = process.env.CONTRACT_ADDRESS;
+    const USDC_ADDRESS = process.env.USDC_ADDRESS || "0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582";
+    if (!ESCROW_ADDRESS) {
+        throw new Error("Set CONTRACT_ADDRESS (the deployed escrow) in .env");
+    }
 
     const PaymentGateway = await hre.ethers.getContractFactory("PaymentGateway");
     const gateway = await PaymentGateway.deploy(ESCROW_ADDRESS, USDC_ADDRESS);

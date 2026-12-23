@@ -2,6 +2,7 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
@@ -11,6 +12,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
  * @dev Handles full job lifecycle with client/freelancer protections
  */
 contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
+    using SafeERC20 for IERC20;
     
     // Job status enumeration
     enum JobStatus {
@@ -132,17 +134,11 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         uint256 stakeAmount = requiresStake ? (amount * defaultStakePercentage) / 10000 : 0;
         
         // Transfer tokens from client to contract
-        require(
-            IERC20(token).transferFrom(msg.sender, address(this), amount),
-            "Transfer failed"
-        );
+        IERC20(token).safeTransferFrom(msg.sender, address(this), amount);
         
         // If stake required, freelancer must deposit stake
         if (requiresStake) {
-            require(
-                IERC20(token).transferFrom(freelancer, address(this), stakeAmount),
-                "Stake transfer failed"
-            );
+            IERC20(token).safeTransferFrom(freelancer, address(this), stakeAmount);
         }
         
         jobs[jobId] = Job({
@@ -324,17 +320,11 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         uint256 freelancerAmount = job.amount - job.platformFee + job.freelancerStake;
         
         // Transfer payment to freelancer
-        require(
-            IERC20(job.token).transfer(job.freelancer, freelancerAmount),
-            "Freelancer transfer failed"
-        );
+        IERC20(job.token).safeTransfer(job.freelancer, freelancerAmount);
         
         // Transfer platform fee
         if (job.platformFee > 0) {
-            require(
-                IERC20(job.token).transfer(platformWallet, job.platformFee),
-                "Platform fee transfer failed"
-            );
+            IERC20(job.token).safeTransfer(platformWallet, job.platformFee);
         }
         
         job.status = JobStatus.COMPLETED;
@@ -353,17 +343,11 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         uint256 freelancerAmount = job.amount - job.platformFee + job.freelancerStake;
         
         // Transfer payment to specified recipient
-        require(
-            IERC20(job.token).transfer(recipient, freelancerAmount),
-            "Recipient transfer failed"
-        );
+        IERC20(job.token).safeTransfer(recipient, freelancerAmount);
         
         // Transfer platform fee
         if (job.platformFee > 0) {
-            require(
-                IERC20(job.token).transfer(platformWallet, job.platformFee),
-                "Platform fee transfer failed"
-            );
+            IERC20(job.token).safeTransfer(platformWallet, job.platformFee);
         }
         
         job.status = JobStatus.COMPLETED;
@@ -396,7 +380,6 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
      */
     function raiseDispute(uint256 jobId) 
         external 
-        payable
         jobExists(jobId) 
         nonReentrant 
     {
@@ -407,10 +390,7 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         uint256 depositAmount = (job.amount * defaultArbitrationDeposit) / 10000;
         
         // Client must pay arbitration deposit
-        require(
-            IERC20(job.token).transferFrom(msg.sender, address(this), depositAmount),
-            "Deposit transfer failed"
-        );
+        IERC20(job.token).safeTransferFrom(msg.sender, address(this), depositAmount);
         
         job.arbitrationDeposit = depositAmount;
         job.status = JobStatus.DISPUTED;
@@ -443,7 +423,8 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         require(clientPercentage <= 10000, "Invalid percentage");
         
         uint256 clientAmount = (job.amount * clientPercentage) / 10000;
-        uint256 freelancerAmount = job.amount - clientAmount;
+        uint256 freelancerShare = job.amount - clientAmount;
+        uint256 freelancerAmount = freelancerShare;
         
         // Handle arbitration deposit
         if (penalizeClient) {
@@ -468,22 +449,19 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         
         // Transfer amounts
         if (clientAmount > 0) {
-            require(
-                IERC20(job.token).transfer(job.client, clientAmount),
-                "Client transfer failed"
-            );
+            IERC20(job.token).safeTransfer(job.client, clientAmount);
         }
         
         if (freelancerAmount > 0) {
-            uint256 netFreelancerAmount = freelancerAmount - job.platformFee;
-            require(
-                IERC20(job.token).transfer(job.freelancer, netFreelancerAmount),
-                "Freelancer transfer failed"
-            );
-            require(
-                IERC20(job.token).transfer(platformWallet, job.platformFee),
-                "Platform fee transfer failed"
-            );
+            // Platform fee is charged only on the share of the job amount that
+            // the freelancer actually receives. This keeps the fee <= the
+            // freelancer's payout, so partial rulings can never underflow.
+            uint256 feeAmount = (freelancerShare * job.platformFee) / job.amount;
+            uint256 netFreelancerAmount = freelancerAmount - feeAmount;
+            IERC20(job.token).safeTransfer(job.freelancer, netFreelancerAmount);
+            if (feeAmount > 0) {
+                IERC20(job.token).safeTransfer(platformWallet, feeAmount);
+            }
         }
         
         job.status = JobStatus.COMPLETED;
@@ -508,17 +486,11 @@ contract DeFiLanceEscrow is ReentrancyGuard, Ownable {
         uint256 refundAmount = job.amount;
         job.status = JobStatus.REFUNDED;
         
-        require(
-            IERC20(job.token).transfer(job.client, refundAmount),
-            "Refund transfer failed"
-        );
+        IERC20(job.token).safeTransfer(job.client, refundAmount);
         
         // Return freelancer stake if exists
         if (job.freelancerStake > 0) {
-            require(
-                IERC20(job.token).transfer(job.freelancer, job.freelancerStake),
-                "Stake return failed"
-            );
+            IERC20(job.token).safeTransfer(job.freelancer, job.freelancerStake);
         }
         
         emit FundsReclaimed(jobId, refundAmount);

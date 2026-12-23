@@ -3,10 +3,10 @@ const hre = require("hardhat");
 
 async function main() {
   const escrowAddress = process.env.CONTRACT_ADDRESS;
-  const platformWallet = '0x04AB61505d33DC4738E9d963722E5FB3e059d406';
+  const platformWallet = process.env.ARBITRATOR_WALLET;
 
-  if (!escrowAddress) {
-    console.error('❌ CONTRACT_ADDRESS not found in .env file');
+  if (!escrowAddress || !platformWallet) {
+    console.error('❌ CONTRACT_ADDRESS and ARBITRATOR_WALLET must be set in .env');
     process.exit(1);
   }
 

@@ -1,9 +1,17 @@
+require("dotenv").config();
 const hre = require("hardhat");
 
 async function main() {
-    const CONTRACT_ADDRESS = "0xb95A71b5EfDb52eEa055eBD27168DC49E6c6685b";
-    const NEW_PLATFORM_WALLET = "0x04AB61505d33DC4738E9d963722E5FB3e059d406";
-    const NEW_PLATFORM_FEE = 800; // 8% (800 basis points)
+    const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS;
+    const NEW_PLATFORM_WALLET = process.env.PLATFORM_WALLET;
+    const NEW_PLATFORM_FEE = Number(process.env.PLATFORM_FEE_BPS || 800); // 800 bps = 8%
+
+    if (!CONTRACT_ADDRESS || !NEW_PLATFORM_WALLET) {
+        throw new Error("Set CONTRACT_ADDRESS and PLATFORM_WALLET in .env");
+    }
+    if (!Number.isInteger(NEW_PLATFORM_FEE) || NEW_PLATFORM_FEE < 0 || NEW_PLATFORM_FEE > 1000) {
+        throw new Error("PLATFORM_FEE_BPS must be an integer between 0 and 1000");
+    }
 
     console.log("Connecting to DeFiLanceEscrow contract...");
     console.log("Contract Address:", CONTRACT_ADDRESS);

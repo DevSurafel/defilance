@@ -27,6 +27,7 @@ interface IDeFiLanceEscrow {
 contract PaymentGateway {
     IDeFiLanceEscrow public immutable escrow;
     IERC20 public immutable usdc;
+    address public immutable owner;
     
     event JobFundedViaGateway(
         address indexed client,
@@ -35,6 +36,8 @@ contract PaymentGateway {
     );
     
     constructor(address _escrow, address _usdc) {
+        require(_escrow != address(0) && _usdc != address(0), "Invalid address");
+        owner = msg.sender;
         escrow = IDeFiLanceEscrow(_escrow);
         usdc = IERC20(_usdc);
     }
@@ -82,9 +85,11 @@ contract PaymentGateway {
     
     /**
      * @notice Emergency function to recover stuck tokens
-     * @dev Only use if tokens get stuck in the gateway
+     * @dev Only use if tokens get stuck in the gateway. Restricted to the
+     *      deployer: previously anyone could call this and drain the gateway.
      */
     function recoverTokens(address token, uint256 amount) external {
+        require(msg.sender == owner, "Not owner");
         require(
             IERC20(token).transfer(msg.sender, amount),
             "Recovery failed"
