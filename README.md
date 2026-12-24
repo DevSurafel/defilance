@@ -12,7 +12,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Live demo (Polygon Amoy testnet):** https://de-fi-lance-beta.vercel.app
+**[Open the live demo](https://devsurafel.github.io/go/?to=defilance-demo&from=defilance-repo)** (Polygon Amoy testnet)
 
 ---
 
