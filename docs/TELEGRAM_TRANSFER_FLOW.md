@@ -65,14 +65,14 @@ if (job) {
 // Ownership transfer complete - let the edge function handle status updates
 console.log('✅ Ownership transferred successfully');
 
-// The Lovable edge function will:
+// The Supabase edge function will:
 // - Update job status to under_review
 // - Notify buyer to verify and approve payment
 // - Buyer approval will trigger smart contract payment release
 // - Then status will be updated to completed
 ```
 
-### 2. Lovable Edge Function (Already Updated)
+### 2. Supabase Edge Function (Already Updated)
 The `telegram-auto-transfer` edge function now:
 - ✅ Updates job status to `under_review` (not `completed`)
 - ✅ Sends notification to buyer

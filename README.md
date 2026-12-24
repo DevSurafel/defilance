@@ -22,7 +22,7 @@ DeFiLance connects clients and freelancers and keeps the money in a smart contra
 
 The same escrow also powers a **social media account marketplace**: sellers list Telegram channels/groups and other accounts, buyers pay into escrow, and for Telegram the platform can verify and transfer channel ownership automatically before paying the seller.
 
-The frontend was scaffolded with [Lovable](https://lovable.dev) (React + Vite + shadcn/ui) and then extended with the smart contracts, Supabase edge functions, wallet flows and Telegram automation.
+The frontend is built with React + Vite + shadcn/ui, together with the smart contracts, Supabase edge functions, wallet flows and Telegram automation.
 
 ## Features
 
@@ -227,7 +227,7 @@ The contracts have not been professionally audited and the live demo runs on the
 
 ## Acknowledgements
 
-- UI scaffolded with [Lovable](https://lovable.dev) and [shadcn/ui](https://ui.shadcn.com)
+- UI components from [shadcn/ui](https://ui.shadcn.com)
 - [OpenZeppelin Contracts](https://openzeppelin.com/contracts) for `ReentrancyGuard`, `Ownable` and `SafeERC20`
 - [GramJS](https://gram.js.org) for the Telegram transfer service
 

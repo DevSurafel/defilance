@@ -132,7 +132,7 @@ serve(async (req) => {
   
   1. Create a MongoDB Atlas account at https://www.mongodb.com/cloud/atlas
   2. Create a cluster and get your connection string
-  3. Add MONGODB_URI secret in Lovable backend settings:
+  3. Add MONGODB_URI secret in the Supabase project secrets:
      mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<database>
   
   4. Install MongoDB Deno driver (uncomment in production):
