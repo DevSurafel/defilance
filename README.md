@@ -12,8 +12,6 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**[Open the live demo](https://devsurafel.github.io/go/?to=defilance-demo&from=defilance-repo)** (Polygon Amoy testnet)
-
 ---
 
 ## Overview
@@ -223,7 +221,7 @@ npm run test:contracts
 
 ## Security notes
 
-The contracts have not been professionally audited and the live demo runs on the Amoy testnet. Do not use them with real funds without a review.
+The contracts have not been professionally audited and are deployed on the Amoy testnet. Do not use them with real funds without a review.
 
 ## Acknowledgements
 
